@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Guest Sidebar -->
+<div th:fragment="guestSidebar(active)" class="sidebar">
+  <div class="sidebar-brand">
+    <div class="hotel-name">🏨 Grand Hotel</div>
+    <div class="hotel-sub">Guest Portal</div>
+  </div>
+  <div class="sidebar-user" th:if="${user}">
+    <div class="user-avatar" th:text="${#strings.substring(user.name,0,1)}">G</div>
+    <div class="user-info">
+      <div class="user-name" th:text="${user.name}">Guest</div>
+      <div class="user-role">Customer</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Navigation</div>
+    <a th:href="@{/guest/dashboard}" th:class="'nav-link' + (${active == 'dashboard'} ? ' active' : '')">
+      <span class="nav-icon">🏠</span> Dashboard
+    </a>
+    <a th:href="@{/guest/rooms}" th:class="'nav-link' + (${active == 'rooms'} ? ' active' : '')">
+      <span class="nav-icon">🛏️</span> Browse Rooms
+    </a>
+    <a th:href="@{/guest/bookings}" th:class="'nav-link' + (${active == 'bookings'} ? ' active' : '')">
+      <span class="nav-icon">📅</span> My Bookings
+    </a>
+    <a th:href="@{/guest/feedback}" th:class="'nav-link' + (${active == 'feedback'} ? ' active' : '')">
+      <span class="nav-icon">💬</span> Feedback
+    </a>
+    <a th:href="@{/guest/profile}" th:class="'nav-link' + (${active == 'profile'} ? ' active' : '')">
+      <span class="nav-icon">👤</span> Profile
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a th:href="@{/logout}" class="nav-link"><span class="nav-icon">🚪</span> Sign Out</a>
+  </div>
+</div>
+
+<!-- Reception Sidebar -->
+<div th:fragment="receptionSidebar(active)" class="sidebar">
+  <div class="sidebar-brand">
+    <div class="hotel-name">🏨 Grand Hotel</div>
+    <div class="hotel-sub">Reception</div>
+  </div>
+  <div class="sidebar-user" th:if="${user}">
+    <div class="user-avatar" th:text="${#strings.substring(user.name,0,1)}">R</div>
+    <div class="user-info">
+      <div class="user-name" th:text="${user.name}">Staff</div>
+      <div class="user-role" th:text="${user.role}">Receptionist</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Operations</div>
+    <a th:href="@{/reception/dashboard}" th:class="'nav-link' + (${active == 'dashboard'} ? ' active' : '')">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+    <a th:href="@{/reception/bookings}" th:class="'nav-link' + (${active == 'bookings'} ? ' active' : '')">
+      <span class="nav-icon">📋</span> All Bookings
+    </a>
+    <a th:href="@{/reception/new-booking}" th:class="'nav-link' + (${active == 'new-booking'} ? ' active' : '')">
+      <span class="nav-icon">➕</span> New Booking
+    </a>
+    <a th:href="@{/reception/rooms}" th:class="'nav-link' + (${active == 'rooms'} ? ' active' : '')">
+      <span class="nav-icon">🛏️</span> Room Status
+    </a>
+    <a th:href="@{/reception/register-guest}" th:class="'nav-link' + (${active == 'register-guest'} ? ' active' : '')">
+      <span class="nav-icon">👤</span> Register Guest
+    </a>
+    <a th:href="@{/reception/users}" th:class="'nav-link' + (${active == 'users'} ? ' active' : '')">
+      <span class="nav-icon">👥</span> Customers
+    </a>
+    <a th:href="@{/reception/profile}" th:class="'nav-link' + (${active == 'profile'} ? ' active' : '')">
+      <span class="nav-icon">⚙️</span> Profile Settings
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a th:href="@{/logout}" class="nav-link"><span class="nav-icon">🚪</span> Sign Out</a>
+  </div>
+</div>
+
+<!-- Admin Sidebar -->
+<div th:fragment="adminSidebar(active)" class="sidebar">
+  <div class="sidebar-brand">
+    <div class="hotel-name">🏨 Grand Hotel</div>
+    <div class="hotel-sub">Administration</div>
+  </div>
+  <div class="sidebar-user" th:if="${user}">
+    <div class="user-avatar" th:text="${#strings.substring(user.name,0,1)}">A</div>
+    <div class="user-info">
+      <div class="user-name" th:text="${user.name}">Admin</div>
+      <div class="user-role" th:text="${user.role}">Admin</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a th:href="@{/admin/dashboard}" th:class="'nav-link' + (${active == 'dashboard'} ? ' active' : '')">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+    <div class="nav-section-label">Management</div>
+    <a th:href="@{/admin/bookings}" th:class="'nav-link' + (${active == 'bookings'} ? ' active' : '')">
+      <span class="nav-icon">📅</span> Bookings
+    </a>
+    <a th:href="@{/admin/rooms}" th:class="'nav-link' + (${active == 'rooms'} ? ' active' : '')">
+      <span class="nav-icon">🛏️</span> Rooms
+    </a>
+    <a th:href="@{/admin/staff}" th:class="'nav-link' + (${active == 'staff'} ? ' active' : '')">
+      <span class="nav-icon">👥</span> Staff
+    </a>
+    <a th:href="@{/admin/users}" th:class="'nav-link' + (${active == 'users'} ? ' active' : '')">
+      <span class="nav-icon">👤</span> Users
+    </a>
+    <a th:href="@{/admin/complaints}" th:class="'nav-link' + (${active == 'complaints'} ? ' active' : '')">
+      <span class="nav-icon">💬</span> Feedback
+    </a>
+    <div class="nav-section-label">Analytics</div>
+    <a th:href="@{/admin/reports}" th:class="'nav-link' + (${active == 'reports'} ? ' active' : '')">
+      <span class="nav-icon">📈</span> Reports
+    </a>
+    <a th:href="@{/admin/profile}" th:class="'nav-link' + (${active == 'profile'} ? ' active' : '')">
+      <span class="nav-icon">⚙️</span> Profile Settings
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a th:href="@{/logout}" class="nav-link"><span class="nav-icon">🚪</span> Sign Out</a>
+  </div>
+</div>
+
+</body>
+</html>

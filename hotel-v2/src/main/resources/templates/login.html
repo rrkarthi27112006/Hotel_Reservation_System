@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><title>Login — Grand Hotel</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-page">
+<div class="auth-box">
+  <div class="auth-logo">
+    <div class="logo-icon">🏨</div>
+    <h1>Grand Hotel</h1>
+    <p>Hotel Management System</p>
+  </div>
+
+  <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+  <div class="alert alert-error"   th:if="${error}" th:text="${error}"></div>
+
+  <form th:action="@{/login}" method="post">
+    <div class="form-group mb-4">
+      <label class="form-label">Email Address</label>
+      <input class="form-control" type="email" name="email" placeholder="your@email.com" required autofocus>
+    </div>
+    <div class="form-group mb-4">
+      <label class="form-label">Password</label>
+      <input class="form-control" type="password" name="password" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg w-full" style="margin-top:8px;">Sign In</button>
+  </form>
+
+  <div class="auth-link" style="margin-top:14px;">
+    New guest? <a th:href="@{/register}">Create an account</a>
+  </div>
+
+</div>
+</body>
+</html>

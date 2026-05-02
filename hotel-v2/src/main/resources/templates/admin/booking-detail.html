@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Booking Detail — Admin</title>
+<link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<div class="app-layout">
+  <div th:replace="~{fragments/sidebars :: adminSidebar('bookings')}"></div>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title">Booking #<span th:text="${booking.id}"></span></div>
+      <div class="topbar-right">
+        <a th:href="@{/admin/bookings}" class="btn btn-outline btn-sm">← Back</a>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="alert alert-success" th:if="${msg}"   th:text="${msg}"></div>
+      <div class="alert alert-error"   th:if="${error}" th:text="${error}"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;">
+        <div>
+          <!-- Guest & Booking Info -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Booking Details</span>
+              <div class="flex gap-2">
+                <span class="badge"
+                  th:classappend="${booking.status == 'Reserved'} ? 'badge-reserved' :
+                                  (${booking.status == 'CheckedIn'} ? 'badge-checkedin' :
+                                  (${booking.status == 'CheckedOut'} ? 'badge-checkedout' :
+                                  (${booking.status == 'Cancelled'} ? 'badge-cancelled' : 'badge-overdue')))"
+                  th:text="${booking.status}"></span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <div class="detail-label">Guest Name</div>
+                  <div class="detail-value" th:text="${booking.user.name}"></div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Guest Email</div>
+                  <div class="detail-value" th:text="${booking.user.email}"></div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Room</div>
+                  <div class="detail-value" th:text="${booking.room.type} + ' — Room ' + ${booking.room.roomNumber} + ' (Floor ' + ${booking.room.floor} + ')'"></div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Capacity</div>
+                  <div class="detail-value" th:text="${booking.guestCount} + ' / ' + ${booking.room.capacity} + ' guests'"></div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Planned Check-in</div>
+                  <div class="detail-value" th:text="${booking.plannedCheckIn}"></div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Planned Check-out</div>
+                  <div class="detail-value" th:text="${booking.plannedCheckOut}"></div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Actual Check-in</div>
+                  <div class="detail-value" th:text="${booking.actualCheckIn != null ? booking.actualCheckIn : '—'}"></div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Actual Check-out</div>
+                  <div class="detail-value" th:text="${booking.actualCheckOut != null ? booking.actualCheckOut : '—'}"></div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Cancellation Deadline</div>
+                  <div class="detail-value" th:text="${booking.cancellationDeadline}"></div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Booked On</div>
+                  <div class="detail-value" th:text="${booking.createdAt}"></div>
+                </div>
+                <div class="detail-item full" th:if="${booking.specialRequests != null and !booking.specialRequests.isEmpty()}">
+                  <div class="detail-label">Special Requests</div>
+                  <div class="detail-value" th:text="${booking.specialRequests}"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bill -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Invoice / Bill</span>
+              <span class="badge"
+                th:classappend="${booking.paymentStatus == 'Paid'} ? 'badge-paid' : (${booking.paymentStatus == 'Partial'} ? 'badge-partial' : 'badge-pending')"
+                th:text="${booking.paymentStatus}"></span>
+            </div>
+            <div class="card-body">
+              <table class="bill-table">
+                <tr>
+                  <td class="bill-label"><span th:text="${booking.room.type}"></span> Room (<span th:text="${booking.plannedNights}"></span> nights × ₹<span th:text="${booking.room.pricePerNight}"></span>)</td>
+                  <td class="bill-value">₹<span th:text="${booking.totalAmount}"></span></td>
+                </tr>
+                <tr th:if="${booking.lateCheckoutCharge > 0}">
+                  <td class="bill-label" style="color:#dc2626;">⚠️ Late Checkout Surcharge</td>
+                  <td class="bill-value" style="color:#dc2626;">+ ₹<span th:text="${booking.lateCheckoutCharge}"></span></td>
+                </tr>
+                <tr>
+                  <td class="bill-label">Amount Paid</td>
+                  <td class="bill-value" style="color:#10b981;">- ₹<span th:text="${booking.amountPaid}"></span></td>
+                </tr>
+                <tr>
+                  <td><strong>Balance Due</strong></td>
+                  <td class="bill-value"
+                    th:style="${booking.balanceDue > 0} ? 'color:#ef4444;font-weight:700;' : 'color:#10b981;font-weight:700;'"
+                    th:text="'₹' + ${booking.balanceDue}"></td>
+                </tr>
+              </table>
+
+              <!-- Record Payment Form removed for Admin view -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Actions</span></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+              <p class="text-sm text-muted mb-2">Admins can view bookings but operations like Check-in, Check-out, and Payments are handled by Reception.</p>
+              <a th:href="@{/admin/bookings}" class="btn btn-outline w-full">← All Bookings</a>
+            </div>
+          </div>
+
+          <!-- Room Status -->
+          <div class="card" style="margin-top:0;">
+            <div class="card-header"><span class="card-title">Room Status</span></div>
+            <div class="card-body">
+              <div class="flex-center gap-2" style="margin-bottom:8px;">
+                <span style="font-size:16px;font-weight:700;" th:text="'Room ' + ${booking.room.roomNumber}"></span>
+                <span class="badge"
+                  th:classappend="'badge-' + ${#strings.toLowerCase(booking.room.status)}"
+                  th:text="${booking.room.status}"></span>
+              </div>
+              <div class="text-sm text-muted" th:text="${booking.room.type} + ' · Floor ' + ${booking.room.floor}"></div>
+              <div class="text-sm text-muted mt-1" th:text="${booking.room.amenities}"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

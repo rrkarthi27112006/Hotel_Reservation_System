@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Feedback — Grand Hotel</title>
+<link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<div class="app-layout">
+  <div th:replace="~{fragments/sidebars :: guestSidebar('feedback')}"></div>
+  <div class="main-content">
+    <div class="topbar"><div class="topbar-title">Complaints &amp; Reviews</div></div>
+    <div class="page-body">
+      <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Submit Feedback</span></div>
+          <div class="card-body">
+            <form th:action="@{/guest/feedback}" method="post">
+              <div class="form-group mb-4">
+                <label class="form-label">Type</label>
+                <select class="form-control" name="type" required>
+                  <option value="Complaint">🚨 Complaint</option>
+                  <option value="Review">⭐ Review</option>
+                </select>
+              </div>
+              <div class="form-group mb-4">
+                <label class="form-label">Subject</label>
+                <input class="form-control" type="text" name="subject" placeholder="Brief subject" required>
+              </div>
+              <div class="form-group mb-4">
+                <label class="form-label">Message</label>
+                <textarea class="form-control" name="message" placeholder="Describe your experience..." style="min-height:120px;" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Submit</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">My Submissions</span></div>
+          <div th:if="${myComplaints.empty}" class="empty-state">
+            <div class="empty-icon">💬</div><p>No feedback submitted yet.</p>
+          </div>
+          <div th:each="c : ${myComplaints}" style="padding:14px 20px;border-bottom:1px solid var(--border);">
+            <div class="flex-center gap-2" style="margin-bottom:4px;">
+              <span style="font-weight:600;font-size:13px;" th:text="${c.type} + ' #' + ${c.id}"></span>
+              <span class="badge" th:classappend="${c.status == 'Resolved'} ? 'badge-resolved' : 'badge-pending'" th:text="${c.status}"></span>
+            </div>
+            <div style="font-size:14px;font-weight:500;" th:text="${c.subject}"></div>
+            <div class="text-sm text-muted" th:text="${c.message}"></div>
+            <div class="text-xs text-muted mt-1" th:text="${c.timestamp}"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

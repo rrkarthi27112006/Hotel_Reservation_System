@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Feedback — Admin</title>
+<link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<div class="app-layout">
+  <div th:replace="~{fragments/sidebars :: adminSidebar('complaints')}"></div>
+  <div class="main-content">
+    <div class="topbar"><div class="topbar-title">Guest Feedback &amp; Complaints</div></div>
+    <div class="page-body">
+      <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+      <div th:if="${complaints.empty}" class="empty-state card" style="padding:40px;"><div class="empty-icon">💬</div><p>No feedback submitted yet.</p></div>
+      <div th:each="c : ${complaints}" class="card" style="margin-bottom:12px;">
+        <div class="card-header">
+          <div class="flex-center gap-2">
+            <span style="font-weight:700;" th:text="${c.type} + ' #' + ${c.id}"></span>
+            <span class="badge" th:classappend="${c.status == 'Resolved'} ? 'badge-resolved' : 'badge-pending'" th:text="${c.status}"></span>
+          </div>
+          <div class="flex-center gap-3">
+            <span class="text-sm text-muted" th:text="${c.timestamp}"></span>
+            <form th:if="${c.status == 'Pending'}" th:action="@{/admin/complaints/resolve/{id}(id=${c.id})}" method="post" style="display:inline;">
+              <button type="submit" class="btn btn-success btn-sm">Mark Resolved</button>
+            </form>
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="margin-bottom:6px;">
+            <span class="text-sm text-muted">From: </span>
+            <span style="font-weight:500;" th:text="${c.user.name} + ' (' + ${c.user.email} + ')'"></span>
+          </div>
+          <div style="font-weight:600;margin-bottom:4px;" th:text="${c.subject}"></div>
+          <div class="text-sm" th:text="${c.message}"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

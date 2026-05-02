@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Checkout — Grand Hotel</title>
+<link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<div class="app-layout">
+  <div th:replace="~{fragments/sidebars :: guestSidebar('rooms')}"></div>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title">Checkout & Payment</div>
+      <div class="topbar-right">
+        <a th:href="@{/guest/rooms}" class="btn btn-outline btn-sm">← Back</a>
+      </div>
+    </div>
+    <div class="page-body">
+      
+      <div class="form-grid">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Booking Summary</span></div>
+          <div class="card-body">
+            <div class="detail-grid mb-4">
+              <div class="detail-item">
+                <div class="detail-label">Check-In</div>
+                <div class="detail-value" th:text="${checkIn}"></div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Check-Out</div>
+                <div class="detail-value" th:text="${checkOut}"></div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Nights</div>
+                <div class="detail-value" th:text="${nights}"></div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Guests</div>
+                <div class="detail-value" th:text="${guestCount}"></div>
+              </div>
+            </div>
+
+            <h4 class="mb-2" style="border-bottom: 1px solid var(--border); padding-bottom: 8px;">Selected Rooms</h4>
+            <div th:each="room : ${selectedRooms}" style="display:flex; justify-content:space-between; margin-bottom: 8px;">
+              <div th:text="${room.type} + ' Room #' + ${room.roomNumber}"></div>
+              <div th:text="'₹' + ${room.pricePerNight} + ' / night'"></div>
+            </div>
+
+            <div style="margin-top:20px; border-top:2px solid var(--border); padding-top:10px; font-size:18px; font-weight:700; display:flex; justify-content:space-between;">
+              <div>Total Amount</div>
+              <div style="color:var(--accent);">₹<span th:text="${totalAmount}"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Payment Details</span></div>
+          <div class="card-body">
+            <form th:action="@{/guest/book}" method="post">
+              <input type="hidden" name="checkIn" th:value="${checkIn}">
+              <input type="hidden" name="checkOut" th:value="${checkOut}">
+              <input type="hidden" name="guestCount" th:value="${guestCount}">
+              <input type="hidden" name="specialRequests" th:value="${specialRequests}">
+              <input type="hidden" name="paymentAmount" th:value="${totalAmount}">
+              <th:block th:each="id : ${roomIds}">
+                  <input type="hidden" name="roomIds" th:value="${id}">
+              </th:block>
+
+              <div class="alert alert-info mb-4">
+                Payment is required to confirm this reservation immediately.
+              </div>
+
+              <div class="form-group mb-4">
+                <label class="form-label">Payment Amount (₹)</label>
+                <input type="text" class="form-control" th:value="${totalAmount}" disabled style="background:#f4f1ea; font-weight:700;">
+              </div>
+
+              <div class="form-group mb-4">
+                <label class="form-label">Cardholder Name</label>
+                <input type="text" class="form-control" th:value="${user.name}" required>
+              </div>
+
+              <div class="form-group mb-4">
+                <label class="form-label">Card Number</label>
+                <input type="text" class="form-control" placeholder="XXXX-XXXX-XXXX-XXXX" required>
+              </div>
+
+              <div class="form-grid mb-4">
+                <div class="form-group">
+                  <label class="form-label">Expiry</label>
+                  <input type="text" class="form-control" placeholder="MM/YY" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">CVV</label>
+                  <input type="password" class="form-control" placeholder="123" required>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-accent w-full" style="font-size:16px; padding:12px;">Pay ₹<span th:text="${totalAmount}"></span> & Confirm Booking</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</body></html>

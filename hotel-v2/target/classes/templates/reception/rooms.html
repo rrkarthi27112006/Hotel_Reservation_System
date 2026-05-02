@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Room Status — Reception</title>
+<link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<div class="app-layout">
+  <div th:replace="~{fragments/sidebars :: receptionSidebar('rooms')}"></div>
+  <div class="main-content">
+    <div class="topbar"><div class="topbar-title">Room Status Board</div></div>
+    <div class="page-body">
+      <div class="alert alert-success" th:if="${msg}"   th:text="${msg}"></div>
+      <div class="alert alert-error"   th:if="${error}" th:text="${error}"></div>
+
+      <!-- Legend -->
+      <div class="card">
+        <div class="card-body" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+          <strong style="font-size:13px;">Status Legend:</strong>
+          <span class="badge badge-available">Available</span>
+          <span class="badge badge-booked">Booked</span>
+          <span class="badge badge-occupied">Occupied</span>
+          <span class="badge badge-cleaning">Cleaning</span>
+          <span class="badge badge-maintenance">Maintenance</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Room</th><th>Type</th><th>Floor</th><th>Price/Night</th><th>Capacity</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="room : ${rooms}">
+                <td style="font-weight:600;" th:text="${room.roomNumber}"></td>
+                <td th:text="${room.type}"></td>
+                <td th:text="'Floor ' + ${room.floor}"></td>
+                <td>₹<span th:text="${room.pricePerNight}"></span></td>
+                <td th:text="${room.capacity} + ' guest(s)'"></td>
+                <td>
+                  <span class="badge"
+                    th:classappend="'badge-' + ${#strings.toLowerCase(room.status)}"
+                    th:text="${room.status}"></span>
+                </td>
+                <td>
+                  <div class="flex gap-2">
+                    <form th:if="${room.status == 'Cleaning' or room.status == 'Maintenance'}"
+                          th:action="@{/reception/room/available/{id}(id=${room.id})}" method="post" style="display:inline;">
+                      <button type="submit" class="btn btn-success btn-sm">Mark Available</button>
+                    </form>
+                    <form th:if="${room.status == 'Available' or room.status == 'Booked'}"
+                          th:action="@{/reception/room/maintenance/{id}(id=${room.id})}" method="post" style="display:inline;"
+                          onsubmit="return confirm('Set room to Maintenance?')">
+                      <button type="submit" class="btn btn-secondary btn-sm">Maintenance</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

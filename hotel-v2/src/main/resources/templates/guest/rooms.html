@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Browse Rooms — Grand Hotel</title>
+<link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<div class="app-layout">
+  <div th:replace="~{fragments/sidebars :: guestSidebar('rooms')}"></div>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title">Browse Available Rooms</div>
+    </div>
+    <div class="page-body">
+
+      <!-- Filters -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">🔍 Search & Filter</span></div>
+        <div class="card-body">
+          <form th:action="@{/guest/rooms}" method="get">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Check-In Date *</label>
+                <input class="form-control" type="date" name="checkIn" required th:value="${checkIn}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Check-Out Date *</label>
+                <input class="form-control" type="date" name="checkOut" required th:value="${checkOut}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Room Type</label>
+                <select class="form-control" name="type">
+                  <option value="">All Types</option>
+                  <option value="Single"  th:selected="${type == 'Single'}">Single</option>
+                  <option value="Double"  th:selected="${type == 'Double'}">Double</option>
+                  <option value="Deluxe"  th:selected="${type == 'Deluxe'}">Deluxe</option>
+                  <option value="Suite"   th:selected="${type == 'Suite'}">Suite</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Price Range</label>
+                <select class="form-control" name="maxPrice">
+                  <option value="99999">Any Price</option>
+                  <option value="2000" th:selected="${maxPrice == 2000.0}">Up to ₹2,000 / night</option>
+                  <option value="4000" th:selected="${maxPrice == 4000.0}">Up to ₹4,000 / night</option>
+                  <option value="6000" th:selected="${maxPrice == 6000.0}">Up to ₹6,000 / night</option>
+                  <option value="10000" th:selected="${maxPrice == 10000.0}">Up to ₹10,000 / night</option>
+                </select>
+                <input type="hidden" name="minPrice" value="0">
+              </div>
+              <div class="form-group" style="justify-content:flex-end; align-self:flex-end;">
+                <div class="flex gap-2">
+                  <button type="submit" class="btn btn-primary">Apply Filters</button>
+                  <a th:href="@{/guest/rooms}" class="btn btn-secondary">Reset</a>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Available Rooms (<span th:text="${rooms.size()}">0</span>)</div>
+      </div>
+
+      <div th:if="${rooms.empty}" class="empty-state">
+        <div class="empty-icon">📅</div>
+        <p>Please select your check-in and check-out dates to view available rooms.</p>
+        <p th:if="${checkIn != null}" style="color:red;margin-top:10px;">No rooms available for the selected dates/filters.</p>
+      </div>
+
+      <form th:unless="${rooms.empty}" th:action="@{/guest/checkout-preview}" method="post">
+        <input type="hidden" name="checkIn" th:value="${checkIn}">
+        <input type="hidden" name="checkOut" th:value="${checkOut}">
+        
+        <div class="rooms-grid">
+          <div th:each="room : ${rooms}" class="room-block-card">
+            <label class="room-block-label" style="cursor:pointer; display:block;">
+              <div class="room-card-banner" th:classappend="${#strings.toLowerCase(room.type)}">
+                <span th:text="${room.type == 'Single'} ? '🛏️' : (${room.type == 'Double'} ? '🛏️🛏️' : (${room.type == 'Deluxe'} ? '✨' : '👑'))"></span>
+                <input type="checkbox" name="roomIds" class="room-checkbox" th:value="${room.id}" th:data-capacity="${room.capacity}" style="float:right; transform: scale(1.5); margin: 5px;" onchange="updateGuestCount()">
+              </div>
+              <div class="room-card-body">
+                <div class="room-card-num">Room <span th:text="${room.roomNumber}"></span></div>
+                <div class="room-card-type" th:text="${room.type} + ' Room'"></div>
+                <div class="room-card-price">₹<span th:text="${room.pricePerNight}"></span> <span>/ night</span></div>
+                <div class="room-card-cap" style="margin-top:10px;">👥 Cap: <span th:text="${room.capacity}"></span></div>
+              </div>
+            </label>
+          </div>
+        </div>
+        
+        <div class="card mt-4 p-4" style="margin-top: 20px;">
+           <div class="form-grid">
+               <div class="form-group">
+                   <label class="form-label">Total Guests *</label>
+                   <input type="number" class="form-control" name="guestCount" id="guestCountInput" required min="1" placeholder="Auto-calculated based on rooms" readonly style="background:#f4f1ea;">
+               </div>
+               <div class="form-group" style="grid-column: span 2;">
+                   <label class="form-label">Special Requests</label>
+                   <input type="text" class="form-control" name="specialRequests" placeholder="Any special requests?">
+               </div>
+                   <button type="submit" class="btn btn-success w-full" style="margin-top: 28px; padding: 12px; font-size: 16px;">Proceed to Payment</button>
+               </div>
+           </div>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function updateGuestCount() {
+    let totalCap = 0;
+    document.querySelectorAll('.room-checkbox:checked').forEach(cb => {
+      totalCap += parseInt(cb.getAttribute('data-capacity') || '0', 10);
+    });
+    const guestInput = document.getElementById('guestCountInput');
+    if (totalCap > 0) {
+      guestInput.value = totalCap;
+    } else {
+      guestInput.value = '';
+    }
+  }
+</script>
+</body></html>

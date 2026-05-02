@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Customers — Reception</title>
+<link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<div class="app-layout">
+  <div th:replace="~{fragments/sidebars :: receptionSidebar('users')}"></div>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title">Customer Directory</div>
+    </div>
+    <div class="page-body">
+      
+      <div class="card mb-4">
+        <div class="card-body">
+          <form th:action="@{/reception/users}" method="get" class="flex gap-3">
+            <input class="form-control" type="text" name="search" placeholder="Search by name or email..." th:value="${search}" style="max-width:300px;">
+            <button type="submit" class="btn btn-primary">Search Customers</button>
+            <a th:href="@{/reception/users}" class="btn btn-secondary">Reset</a>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr th:each="u : ${users}" th:if="${u.role == 'CUSTOMER'}">
+                <td th:text="${u.id}"></td>
+                <td style="font-weight:700;" th:text="${u.name}"></td>
+                <td th:text="${u.email}"></td>
+                <td th:text="${u.phone != null ? u.phone : '—'}"></td>
+                <td><span class="badge badge-paid">Customer</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Bookings — Admin</title>
+<link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<div class="app-layout">
+  <div th:replace="~{fragments/sidebars :: adminSidebar('bookings')}"></div>
+  <div class="main-content">
+    <div class="topbar"><div class="topbar-title">All Bookings</div></div>
+    <div class="page-body">
+      <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+
+      <div class="card">
+        <div class="card-body">
+          <form th:action="@{/admin/bookings}" method="get" class="flex gap-3" style="flex-wrap:wrap; align-items:flex-end;">
+            <div>
+              <div class="form-label mb-1">Search</div>
+              <input class="form-control" type="text" name="search" placeholder="ID or Guest Name..." th:value="${search}" style="width:200px;">
+            </div>
+            <div>
+              <div class="form-label mb-1">Status</div>
+              <select class="form-control" name="status" style="width:140px;">
+                <option value="">All Statuses</option>
+                <option value="Reserved"   th:selected="${statusFilter == 'Reserved'}">Reserved</option>
+                <option value="CheckedIn"  th:selected="${statusFilter == 'CheckedIn'}">Checked In</option>
+                <option value="CheckedOut" th:selected="${statusFilter == 'CheckedOut'}">Checked Out</option>
+                <option value="Cancelled"  th:selected="${statusFilter == 'Cancelled'}">Cancelled</option>
+                <option value="Overdue"    th:selected="${statusFilter == 'Overdue'}">Overdue</option>
+              </select>
+            </div>
+            <div>
+              <div class="form-label mb-1">Room Type</div>
+              <select class="form-control" name="roomType" style="width:140px;">
+                <option value="">All Types</option>
+                <option value="Single" th:selected="${roomTypeFilter == 'Single'}">Single</option>
+                <option value="Double" th:selected="${roomTypeFilter == 'Double'}">Double</option>
+                <option value="Deluxe" th:selected="${roomTypeFilter == 'Deluxe'}">Deluxe</option>
+                <option value="Suite"  th:selected="${roomTypeFilter == 'Suite'}">Suite</option>
+              </select>
+            </div>
+            <div>
+              <div class="form-label mb-1">Date During Stay</div>
+              <input class="form-control" type="date" name="date" th:value="${dateFilter}">
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-bottom:2px;">Filter</button>
+            <a th:href="@{/admin/bookings}" class="btn btn-secondary" style="margin-bottom:2px;">Reset</a>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div th:if="${bookings.empty}" class="empty-state"><div class="empty-icon">📭</div><p>No bookings found.</p></div>
+        <div class="table-wrap" th:unless="${bookings.empty}">
+          <table>
+            <thead><tr><th>#</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Total (₹)</th><th>Paid (₹)</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr th:each="b : ${bookings}">
+                <td style="font-weight:600;color:var(--primary);">#<span th:text="${b.id}"></span></td>
+                <td th:text="${b.user.name}"></td>
+                <td th:text="${b.room.type} + ' #' + ${b.room.roomNumber}"></td>
+                <td th:text="${b.plannedCheckIn}"></td>
+                <td th:text="${b.plannedCheckOut}"></td>
+                <td th:text="${b.plannedNights}"></td>
+                <td th:text="${b.grandTotal}"></td>
+                <td th:text="${b.amountPaid}"></td>
+                <td><span class="badge" th:classappend="${b.paymentStatus == 'Paid'} ? 'badge-paid' : (${b.paymentStatus == 'Partial'} ? 'badge-partial' : 'badge-pending')" th:text="${b.paymentStatus}"></span></td>
+                <td><span class="badge"
+                  th:classappend="${b.status == 'Reserved'} ? 'badge-reserved' : (${b.status == 'CheckedIn'} ? 'badge-checkedin' : (${b.status == 'CheckedOut'} ? 'badge-checkedout' : (${b.status == 'Cancelled'} ? 'badge-cancelled' : 'badge-overdue')))"
+                  th:text="${b.status}"></span></td>
+                <td><a th:href="@{/admin/booking/{id}(id=${b.id})}" class="btn btn-outline btn-sm">View</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

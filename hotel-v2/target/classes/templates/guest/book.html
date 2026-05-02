@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Book Room — Grand Hotel</title>
+<link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<div class="app-layout">
+  <div th:replace="~{fragments/sidebars :: guestSidebar('rooms')}"></div>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title">Book a Room</div>
+    </div>
+    <div class="page-body">
+      <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;">
+
+        <!-- Booking Form -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Reservation Details</span></div>
+          <div class="card-body">
+            <form th:action="@{/guest/book}" method="post" id="bookForm">
+              <input type="hidden" name="roomId" th:value="${room.id}">
+
+              <div class="alert alert-info" style="margin-bottom:18px;">
+                <div>
+                  <strong>Pricing:</strong> ₹<span th:text="${room.pricePerNight}"></span>/night &nbsp;|&nbsp;
+                  5% off for 5+ nights &nbsp;|&nbsp; 10% off for 10+ nights
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Check-in Date *</label>
+                  <input class="form-control" type="date" name="checkIn" id="checkIn"
+                         th:min="${today}" required onchange="calcTotal()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Check-out Date *</label>
+                  <input class="form-control" type="date" name="checkOut" id="checkOut"
+                         th:min="${today}" required onchange="calcTotal()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Number of Guests *</label>
+                  <input class="form-control" type="number" name="guestCount" id="guestCount"
+                         min="1" th:max="${room.capacity}" th:value="1" required>
+                  <span class="form-hint">Max capacity: <span th:text="${room.capacity}"></span> guests</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Estimated Total</label>
+                  <div class="form-control" style="background:var(--surface2);font-weight:700;color:var(--primary);" id="estTotal">—</div>
+                </div>
+                <div class="form-group full">
+                  <label class="form-label">Special Requests</label>
+                  <textarea class="form-control" name="specialRequests" placeholder="Any special requests or preferences..."></textarea>
+                </div>
+              </div>
+
+              <div class="flex gap-3 mt-4">
+                <button type="submit" class="btn btn-success btn-lg">Confirm Booking</button>
+                <a th:href="@{/guest/rooms}" class="btn btn-secondary btn-lg">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Room Summary -->
+        <div>
+          <div class="card">
+            <div class="room-card-banner" th:classappend="${#strings.toLowerCase(room.type)}" style="height:130px;">
+              <span style="font-size:50px;" th:text="${room.type == 'Single'} ? '🛏️' : (${room.type == 'Double'} ? '🛏️🛏️' : (${room.type == 'Deluxe'} ? '✨' : '👑'))"></span>
+            </div>
+            <div class="card-body">
+              <div class="text-sm text-muted">Room <span th:text="${room.roomNumber}"></span> · Floor <span th:text="${room.floor}"></span></div>
+              <div style="font-size:18px;font-weight:700;color:var(--primary);margin:4px 0;" th:text="${room.type} + ' Room'"></div>
+              <div style="font-size:22px;font-weight:700;color:var(--accent-dark);">₹<span th:text="${room.pricePerNight}"></span><span class="text-sm text-muted">/night</span></div>
+
+              <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+                <div class="detail-item" style="margin-bottom:8px;">
+                  <div class="detail-label">Amenities</div>
+                  <div class="text-sm" th:text="${room.amenities}"></div>
+                </div>
+                <div class="detail-item" style="margin-bottom:8px;">
+                  <div class="detail-label">Capacity</div>
+                  <div class="text-sm">👥 Up to <span th:text="${room.capacity}"></span> guest(s)</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Description</div>
+                  <div class="text-sm" th:text="${room.description}"></div>
+                </div>
+              </div>
+
+              <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary);">
+                <div>✅ Free cancellation up to 24h before check-in</div>
+                <div style="margin-top:4px;">⚠️ Late checkout charged at 10% per hour after 11 AM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script th:inline="javascript">
+const pricePerNight = /*[[${room.pricePerNight}]]*/ 0;
+function calcTotal() {
+  const ci = document.getElementById('checkIn').value;
+  const co = document.getElementById('checkOut').value;
+  const el = document.getElementById('estTotal');
+  if (!ci || !co) { el.textContent = '—'; return; }
+  const nights = Math.round((new Date(co) - new Date(ci)) / 86400000);
+  if (nights < 1) { el.textContent = 'Invalid dates'; return; }
+  let base = pricePerNight * nights;
+  let disc = nights >= 10 ? 0.10 : (nights >= 5 ? 0.05 : 0);
+  let total = base - (base * disc);
+  el.textContent = '₹' + total.toLocaleString('en-IN') + ' (' + nights + ' night' + (nights > 1 ? 's' : '') + (disc > 0 ? ', ' + (disc*100) + '% off' : '') + ')';
+}
+</script>
+</body></html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Staff — Admin</title>
+<link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<div class="app-layout">
+  <div th:replace="~{fragments/sidebars :: adminSidebar('staff')}"></div>
+  <div class="main-content">
+    <div class="topbar"><div class="topbar-title">Staff Management</div></div>
+    <div class="page-body">
+      <div class="alert alert-success" th:if="${msg}"   th:text="${msg}"></div>
+      <div class="alert alert-error"   th:if="${error}" th:text="${error}"></div>
+
+      <!-- Add Staff Form -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Add New Staff Member</span></div>
+        <div class="card-body">
+          <form th:action="@{/admin/staff/add}" method="post">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input class="form-control" type="text" name="name" placeholder="Staff name" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email *</label>
+                <input class="form-control" type="email" name="email" placeholder="staff@hotel.com" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Designation *</label>
+                <select class="form-control" name="designation" required>
+                  <option value="">-- Select --</option>
+                  <option th:each="d : ${designations}" th:value="${d}" th:text="${d}"></option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Contact</label>
+                <input class="form-control" type="text" name="contact" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Password (for Receptionists)</label>
+                <input class="form-control" type="password" name="password" placeholder="Leave blank if not Receptionist">
+              </div>
+              <div class="form-group" style="align-self:flex-end;">
+                <button type="submit" class="btn btn-success">Add Staff</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Staff List -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">All Staff (<span th:text="${staffList.size()}"></span>)</span>
+        </div>
+        <div th:if="${staffList.empty}" class="empty-state"><div class="empty-icon">👥</div><p>No staff added yet.</p></div>
+        <div class="table-wrap" th:unless="${staffList.empty}">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Designation</th><th>Contact</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr th:each="s : ${staffList}">
+                <td th:text="${s.id}"></td>
+                <td style="font-weight:600;" th:text="${s.name}"></td>
+                <td th:text="${s.designation}"></td>
+                <td th:text="${s.contact}"></td>
+                <td>
+                  <form th:action="@{/admin/staff/remove/{id}(id=${s.id})}" method="post"
+                        onsubmit="return confirm('Remove ' + /*[[${s.name}]]*/ 'this staff member' + '?')">
+                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

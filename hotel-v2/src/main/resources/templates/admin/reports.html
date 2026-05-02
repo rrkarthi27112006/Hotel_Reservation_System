@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Reports — Admin</title>
+<link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<div class="app-layout">
+  <div th:replace="~{fragments/sidebars :: adminSidebar('reports')}"></div>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title">Revenue &amp; Occupancy Reports</div>
+      <div class="topbar-right">
+        <a th:href="@{/admin/reports/download}" class="btn btn-primary" style="text-decoration:none;">📥 Download Full Report (PDF)</a>
+      </div>
+    </div>
+    <div class="page-body">
+
+      <!-- Revenue -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">💰 Revenue Summary</span></div>
+        <div class="card-body">
+          <div class="stats-grid">
+            <div class="stat-card gold">
+              <div class="stat-label">Total Revenue</div>
+              <div class="stat-value" style="font-size:22px;">₹<span th:text="${#numbers.formatDecimal(totalRevenue,1,'COMMA',2,'POINT')}"></span></div>
+              <div class="stat-sub">From completed stays</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-label">Checked Out</div>
+              <div class="stat-value" th:text="${checkedOutCount}">0</div>
+              <div class="stat-sub">Completed reservations</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-label">Reserved</div>
+              <div class="stat-value" th:text="${reservedCount}">0</div>
+              <div class="stat-sub">Upcoming</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Checked In</div>
+              <div class="stat-value" th:text="${checkedInCount}">0</div>
+              <div class="stat-sub">Currently staying</div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-label">Cancelled</div>
+              <div class="stat-value" th:text="${cancelledCount}">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Occupancy -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">🛏️ Occupancy Report</span></div>
+        <div class="card-body">
+          <div class="stats-grid" style="margin-bottom:20px;">
+            <div class="stat-card"><div class="stat-label">Total Rooms</div><div class="stat-value" th:text="${totalRooms}"></div></div>
+            <div class="stat-card green"><div class="stat-label">Available</div><div class="stat-value" th:text="${availableRooms}"></div></div>
+            <div class="stat-card red"><div class="stat-label">Occupied</div><div class="stat-value" th:text="${occupiedRooms}"></div></div>
+            <div class="stat-card purple"><div class="stat-label">Cleaning</div><div class="stat-value" th:text="${cleaningRooms}"></div></div>
+            <div class="stat-card"><div class="stat-label">Maintenance</div><div class="stat-value" th:text="${maintenanceRooms}"></div></div>
+          </div>
+
+          <div class="occ-bar-wrap">
+            <div style="font-weight:600;margin-bottom:8px;">Occupancy Rate: <span th:text="${occupancyRate}"></span>%</div>
+            <div class="occ-bar-track">
+              <div class="occ-bar-fill" th:style="'width:' + ${occupancyRate} + '%'"></div>
+            </div>
+            <div class="occ-label">
+              <span><span th:text="${occupiedRooms}"></span> occupied</span>
+              <span><span th:text="${availableRooms}"></span> available</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pricing Reference -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">💡 Pricing Reference</span></div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Room Type</th><th>Price / Night</th><th>Capacity</th><th>Discount (5+ nights)</th><th>Discount (10+ nights)</th><th>Late Checkout</th></tr></thead>
+              <tbody>
+                <tr><td>Single</td><td>₹2,000</td><td>1 guest</td><td>5%</td><td>10%</td><td>₹200/hour after 11 AM</td></tr>
+                <tr><td>Double</td><td>₹3,500</td><td>2 guests</td><td>5%</td><td>10%</td><td>₹350/hour after 11 AM</td></tr>
+                <tr><td>Deluxe</td><td>₹5,000</td><td>3 guests</td><td>5%</td><td>10%</td><td>₹500/hour after 11 AM</td></tr>
+                <tr><td>Suite</td><td>₹10,000</td><td>4 guests</td><td>5%</td><td>10%</td><td>₹1,000/hour after 11 AM</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-sm text-muted mt-3">
+            Cancellation Fee: 20% of total if cancelled within 24 hours of check-in.
+          </div>
+        </div>
+      </div>
+
+      <!-- All Bookings Summary Table -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">All Transactions</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Nights</th><th>Total</th><th>Paid</th><th>Late Fee</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr th:each="b : ${allBookings}">
+                <td th:text="${b.id}"></td>
+                <td th:text="${b.user.name}"></td>
+                <td th:text="${b.room.type} + ' #' + ${b.room.roomNumber}"></td>
+                <td th:text="${b.plannedCheckIn}"></td>
+                <td th:text="${b.plannedNights}"></td>
+                <td>₹<span th:text="${b.grandTotal}"></span></td>
+                <td>₹<span th:text="${b.amountPaid}"></span></td>
+                <td th:text="${b.lateCheckoutCharge > 0 ? '₹' + b.lateCheckoutCharge : '—'}"></td>
+                <td><span class="badge"
+                  th:classappend="${b.status == 'Reserved'} ? 'badge-reserved' : (${b.status == 'CheckedIn'} ? 'badge-checkedin' : (${b.status == 'CheckedOut'} ? 'badge-checkedout' : (${b.status == 'Cancelled'} ? 'badge-cancelled' : 'badge-overdue')))"
+                  th:text="${b.status}"></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</body></html>
